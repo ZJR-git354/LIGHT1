@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>智联壹号智能台灯</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6366F1',
+                        secondary: '#10B981',
+                        accent: '#F59E0B',
+                        dark: '#1E293B',
+                        light: '#F8FAFC'
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px rgba(0, 0, 0, 0.05)',
+                        'hover': '0 8px 30px rgba(0, 0, 0, 0.12)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .card-hover {
+                @apply transition-all duration-300 hover:shadow-hover hover:-translate-y-1;
+            }
+            .slider-custom {
+                @apply appearance-none w-full h-2 rounded-full bg-gray-200 outline-none;
+            }
+            .slider-custom::-webkit-slider-thumb {
+                @apply appearance-none w-6 h-6 rounded-full bg-primary cursor-pointer transition-all duration-200 hover:scale-110 hover:brightness-110;
+            }
+            .toggle-switch {
+                @apply relative inline-block w-16 h-8 rounded-full transition-colors duration-300 cursor-pointer;
+            }
+            .toggle-slider {
+                @apply absolute left-1 top-1 w-6 h-6 rounded-full bg-white transition-transform duration-300 shadow-sm;
+            }
+            .toggle-checked {
+                @apply bg-primary;
+            }
+            .toggle-checked .toggle-slider {
+                @apply transform translate-x-8;
+            }
+            .toggle-unchecked {
+                @apply bg-gray-200;
+            }
+        }
+    </style>
+</head>
+<body class="font-inter bg-light min-h-screen flex flex-col text-dark">
+    <header class="bg-white shadow-soft py-4 px-5 sticky top-0 z-10 backdrop-blur-sm bg-white/90">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-xl sm:text-2xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent flex items-center">
+                <i class="fa fa-lightbulb-o mr-2 text-primary"></i>
+                智联壹号智能台灯
+            </h1>
+            <button id="back-btn" class="w-10 h-10 rounded-full flex items-center justify-center text-gray-600 hover:bg-primary/10 hover:text-primary transition-all duration-300">
+                <i class="fa fa-cog text-primary"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-grow container mx-auto py-5 px-4 overflow-y-auto max-h-[calc(100vh-140px)]">
+        <div class="bg-white rounded-2xl shadow-soft p-5 mb-5 card-hover">
+            <h2 class="text-lg font-semibold mb-4 flex items-center text-dark">
+                <i class="fa fa-sliders text-primary mr-2"></i>
+                基本设置
+            </h2>
+
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-3">默认亮度</label>
+                <input type="range" id="default-brightness" min="0" max="100" value="50" class="slider-custom">
+                <div class="flex justify-between mt-3">
+                    <span class="text-sm text-gray-500"><i class="fa fa-moon-o"></i></span>
+                    <span class="text-lg font-medium text-primary" id="default-brightness-value">50%</span>
+                    <span class="text-sm text-gray-500"><i class="fa fa-sun-o"></i></span>
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-3">默认模式</label>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <button type="button" data-mode="none" class="mode-btn py-3 px-4 rounded-xl border-2 border-gray-100 text-center transition-all duration-300 hover:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary shadow-sm">
+                        <i class="fa fa-ban block text-xl mb-1 text-gray-500"></i>
+                        <span class="text-sm font-medium">无</span>
+                    </button>
+                    <button type="button" data-mode="reading" class="mode-btn py-3 px-4 rounded-xl border-2 border-gray-100 text-center transition-all duration-300 hover:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary shadow-sm">
+                        <i class="fa fa-book block text-xl mb-1 text-gray-500"></i>
+                        <span class="text-sm font-medium">阅读</span>
+                    </button>
+                    <button type="button" data-mode="work" class="mode-btn py-3 px-4 rounded-xl border-2 border-gray-100 text-center transition-all duration-300 hover:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary shadow-sm">
+                        <i class="fa fa-briefcase block text-xl mb-1 text-gray-500"></i>
+                        <span class="text-sm font-medium">工作</span>
+                    </button>
+                    <button type="button" data-mode="night" class="mode-btn py-3 px-4 rounded-xl border-2 border-gray-100 text-center transition-all duration-300 hover:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary shadow-sm">
+                        <i class="fa fa-moon-o block text-xl mb-1 text-gray-500"></i>
+                        <span class="text-sm font-medium">夜间</span>
+                    </button>
+                </div>
+                <input type="hidden" id="default-mode" value="none">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-3">默认定时 (分钟)</label>
+                <div class="relative">
+                    <select id="default-timer" class="w-full py-4 px-5 pr-10 border-2 border-gray-100 rounded-xl appearance-none focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all duration-300 bg-white shadow-sm">
+                        <option value="0">永不关闭</option>
+                        <option value="15">15</option>
+                        <option value="30">30</option>
+                        <option value="60">60</option>
+                        <option value="120">120</option>
+                    </select>
+                    <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none text-gray-500">
+                        <i class="fa fa-chevron-down"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-soft p-5 card-hover">
+            <h2 class="text-lg font-semibold mb-4 flex items-center text-dark">
+                <i class="fa fa-cogs text-primary mr-2"></i>
+                高级设置
+            </h2>
+
+            <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-100">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">开机自动启动</label>
+                    <p class="text-xs text-gray-500 mt-1">启动时自动打开台灯控制页面</p>
+                </div>
+                <label class="toggle-switch toggle-unchecked" id="auto-start-toggle">
+                    <input type="checkbox" class="hidden" id="auto-start-checkbox">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-100">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">通知提醒</label>
+                    <p class="text-xs text-gray-500 mt-1">定时关闭前5分钟提醒</p>
+                </div>
+                <label class="toggle-switch toggle-unchecked" id="notification-toggle">
+                    <input type="checkbox" class="hidden" id="notification-checkbox">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <div class="flex items-center justify-between">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">深色模式</label>
+                    <p class="text-xs text-gray-500 mt-1">切换暗色主题界面</p>
+                </div>
+                <label class="toggle-switch toggle-unchecked" id="dark-mode-toggle">
+                    <input type="checkbox" class="hidden" id="dark-mode-checkbox">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-white shadow-[0_-2px_10px_rgba(0,0,0,0.05)] py-3 px-4 mt-auto">
+        <div class="container mx-auto text-center text-sm text-gray-500">
+            <p>智联壹号智能台灯控制系统 &copy; 2025</p>
+        </div>
+    </footer>
+
+    <script>
+        const backBtn = document.getElementById('back-btn');
+        const defaultBrightness = document.getElementById('default-brightness');
+        const defaultBrightnessValue = document.getElementById('default-brightness-value');
+        const defaultMode = document.getElementById('default-mode');
+        const defaultTimer = document.getElementById('default-timer');
+        const autoStartToggle = document.getElementById('auto-start-toggle');
+        const autoStartCheckbox = document.getElementById('auto-start-checkbox');
+        const notificationToggle = document.getElementById('notification-toggle');
+        const notificationCheckbox = document.getElementById('notification-checkbox');
+        const darkModeToggle = document.getElementById('dark-mode-toggle');
+        const darkModeCheckbox = document.getElementById('dark-mode-checkbox');
+
+        function loadSettings() {
+            const savedSettings = localStorage.getItem('lampSettings');
+            if (savedSettings) {
+                const { brightness, mode, timer } = JSON.parse(savedSettings);
+                defaultBrightness.value = brightness || 50;
+                defaultBrightnessValue.textContent = `${brightness || 50}%`;
+                defaultMode.value = mode || 'none';
+                defaultTimer.value = timer || 0;
+                
+                setModeButtonState(mode || 'none');
+            }
+
+            const advancedSettings = localStorage.getItem('advancedSettings');
+            if (advancedSettings) {
+                const { autoStart, notifications, darkMode } = JSON.parse(advancedSettings);
+                autoStartCheckbox.checked = autoStart || false;
+                notificationCheckbox.checked = notifications || false;
+                darkModeCheckbox.checked = darkMode || false;
+
+                updateToggleState(autoStartToggle, autoStartCheckbox.checked);
+                updateToggleState(notificationToggle, notificationCheckbox.checked);
+                updateToggleState(darkModeToggle, darkModeCheckbox.checked);
+                
+                if (darkModeCheckbox.checked) {
+                    document.body.classList.add('dark-mode');
+                    document.body.style.backgroundColor = '#121212';
+                    document.body.style.color = '#E0E0E0';
+                    const cards = document.querySelectorAll('div.bg-white.rounded-2xl');
+                    cards.forEach(card => {
+                        card.style.backgroundColor = '#1E1E1E';
+                    });
+                    const header = document.querySelector('header');
+                    const footer = document.querySelector('footer');
+                    if (header) header.style.backgroundColor = '#1E1E1E';
+                    if (footer) footer.style.backgroundColor = '#1E1E1E';
+                    const labels = document.querySelectorAll('label.text-gray-700');
+                    labels.forEach(label => {
+                        label.style.color = '#E0E0E0';
+                    });
+                    const selects = document.querySelectorAll('select');
+                    selects.forEach(select => {
+                        select.style.backgroundColor = '#2D2D2D';
+                        select.style.color = '#E0E0E0';
+                    });
+                    const descriptions = document.querySelectorAll('p.text-gray-500');
+                    descriptions.forEach(desc => {
+                        desc.style.color = '#A0A0A0';
+                    });
+                    const brightnessValue = document.getElementById('default-brightness-value');
+                    if (brightnessValue) brightnessValue.style.color = '#6366F1';
+                    const sliders = document.querySelectorAll('.slider-custom');
+                    sliders.forEach(slider => {
+                        slider.style.backgroundColor = '#424242';
+                        const thumbStyle = document.createElement('style');
+                        thumbStyle.textContent = `.slider-custom::-webkit-slider-thumb { background-color: #6366F1 !important; }`;
+                        document.head.appendChild(thumbStyle);
+                    });
+                }
+            }
+        }
+
+        function saveAdvancedSettings() {
+            const settings = {
+                autoStart: autoStartCheckbox.checked,
+                notifications: notificationCheckbox.checked,
+                darkMode: darkModeCheckbox.checked
+            };
+            localStorage.setItem('advancedSettings', JSON.stringify(settings));
+
+            window.dispatchEvent(new CustomEvent('advancedSettingsUpdated', {
+                detail: settings
+            }));
+        }
+
+        function updateToggleState(toggleElement, isChecked) {
+            if (isChecked) {
+                toggleElement.classList.remove('toggle-unchecked');
+                toggleElement.classList.add('toggle-checked');
+            } else {
+                toggleElement.classList.remove('toggle-checked');
+                toggleElement.classList.add('toggle-unchecked');
+            }
+        }
+
+        function updateDefaultBrightness() {
+            const value = defaultBrightness.value;
+            defaultBrightnessValue.textContent = `${value}%`;
+
+            const savedSettings = localStorage.getItem('lampSettings') || '{}';
+            const settings = JSON.parse(savedSettings);
+            settings.brightness = parseInt(value);
+            localStorage.setItem('lampSettings', JSON.stringify(settings));
+
+            window.dispatchEvent(new CustomEvent('lampSettingsUpdated', {
+                detail: settings
+            }));
+        }
+
+        function setModeButtonState(selectedMode) {
+            const modeButtons = document.querySelectorAll('.mode-btn');
+            modeButtons.forEach(button => {
+                const mode = button.getAttribute('data-mode');
+                if (mode === selectedMode) {
+                    button.classList.remove('border-gray-100');
+                    button.classList.add('border-primary', 'bg-primary/5');
+                    button.querySelector('i').classList.remove('text-gray-500');
+                    button.querySelector('i').classList.add('text-primary');
+                } else {
+                    button.classList.remove('border-primary', 'bg-primary/5');
+                    button.classList.add('border-gray-100');
+                    button.querySelector('i').classList.remove('text-primary');
+                    button.querySelector('i').classList.add('text-gray-500');
+                }
+            });
+        }
+
+        function updateDefaultMode() {
+            const mode = defaultMode.value;
+
+            const savedSettings = localStorage.getItem('lampSettings') || '{}';
+            const settings = JSON.parse(savedSettings);
+            settings.mode = mode;
+            localStorage.setItem('lampSettings', JSON.stringify(settings));
+
+            window.dispatchEvent(new CustomEvent('lampSettingsUpdated', {
+                detail: settings
+            }));
+        }
+
+        function updateDefaultTimer() {
+            const timer = defaultTimer.value;
+
+            const savedSettings = localStorage.getItem('lampSettings') || '{}';
+            const settings = JSON.parse(savedSettings);
+            settings.timer = parseInt(timer);
+            localStorage.setItem('lampSettings', JSON.stringify(settings));
+
+            window.dispatchEvent(new CustomEvent('lampSettingsUpdated', {
+                detail: settings
+            }));
+        }
+
+        backBtn.addEventListener('click', function() {
+            window.location.href = 'LIGHT1/settings.html';
+        });
+
+        defaultBrightness.addEventListener('input', updateDefaultBrightness);
+        defaultTimer.addEventListener('change', updateDefaultTimer);
+
+        document.querySelectorAll('.mode-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                const mode = button.getAttribute('data-mode');
+                defaultMode.value = mode;
+                setModeButtonState(mode);
+                
+                // 为不同模式设置对应的亮度值
+                let brightnessValue = 50; // 默认亮度为50%
+                switch(mode) {
+                    case 'none':
+                        brightnessValue = 50;
+                        break;
+                    case 'reading':
+                        brightnessValue = 75;
+                        break;
+                    case 'work':
+                        brightnessValue = 100;
+                        break;
+                    case 'night':
+                        brightnessValue = 30;
+                        break;
+                }
+                
+                // 更新亮度滑块和显示值
+                defaultBrightness.value = brightnessValue;
+                defaultBrightnessValue.textContent = `${brightnessValue}%`;
+                
+                // 保存亮度设置
+                const savedSettings = localStorage.getItem('lampSettings') || '{}';
+                const settings = JSON.parse(savedSettings);
+                settings.brightness = brightnessValue;
+                settings.mode = mode;
+                localStorage.setItem('lampSettings', JSON.stringify(settings));
+                
+                window.dispatchEvent(new CustomEvent('lampSettingsUpdated', {
+                    detail: settings
+                }));
+            });
+        });
+
+        autoStartToggle.addEventListener('click', () => {
+            autoStartCheckbox.checked = !autoStartCheckbox.checked;
+            updateToggleState(autoStartToggle, autoStartCheckbox.checked);
+            saveAdvancedSettings();
+        });
+
+        notificationToggle.addEventListener('click', () => {
+            notificationCheckbox.checked = !notificationCheckbox.checked;
+            updateToggleState(notificationToggle, notificationCheckbox.checked);
+            saveAdvancedSettings();
+        });
+
+        darkModeToggle.addEventListener('click', () => {
+            darkModeCheckbox.checked = !darkModeCheckbox.checked;
+            updateToggleState(darkModeToggle, darkModeCheckbox.checked);
+            saveAdvancedSettings();
+
+            if (darkModeCheckbox.checked) {
+                document.body.classList.add('dark-mode');
+                document.body.style.backgroundColor = '#1A1A1A';
+                document.body.style.color = '#FFFFFF';
+                const cards = document.querySelectorAll('div.bg-white.rounded-2xl');
+                cards.forEach(card => {
+                    card.style.backgroundColor = '#2A2A2A';
+                });
+                const header = document.querySelector('header');
+                const footer = document.querySelector('footer');
+                if (header) header.style.backgroundColor = '#1E1E1E';
+                if (footer) footer.style.backgroundColor = '#1E1E1E';
+                const labels = document.querySelectorAll('label.text-gray-700');
+                labels.forEach(label => {
+                    label.style.color = '#FFFFFF';
+                });
+                
+                const sectionTitles = document.querySelectorAll('h2.text-dark');
+                sectionTitles.forEach(title => {
+                    title.style.color = '#FFFFFF';
+                });
+                
+                const dividers = document.querySelectorAll('div.border-b.border-gray-100');
+                dividers.forEach(divider => {
+                    divider.style.borderColor = '#444444';
+                });
+                const selects = document.querySelectorAll('select');
+                selects.forEach(select => {
+                    select.style.backgroundColor = '#333333';
+                    select.style.color = '#FFFFFF';
+                });
+                const descriptions = document.querySelectorAll('p.text-gray-500');
+                descriptions.forEach(desc => {
+                    desc.style.color = '#CCCCCC';
+                });
+                
+                const optionDescriptions = document.querySelectorAll('p.text-xs.text-gray-500');
+                optionDescriptions.forEach(desc => {
+                    desc.style.color = '#CCCCCC';
+                });
+                const brightnessValue = document.getElementById('default-brightness-value');
+                if (brightnessValue) brightnessValue.style.color = '#6366F1';
+                const sliders = document.querySelectorAll('.slider-custom');
+                sliders.forEach(slider => {
+                    slider.style.backgroundColor = '#4A4A4A';
+                    const thumbStyle = document.createElement('style');
+                    thumbStyle.textContent = `.slider-custom::-webkit-slider-thumb { background-color: #6366F1 !important; box-shadow: 0 0 8px rgba(99, 102, 241, 0.6); }`;
+                    document.head.appendChild(thumbStyle);
+                });
+                
+                const modeButtons = document.querySelectorAll('.mode-btn');
+                modeButtons.forEach(button => {
+                    button.style.backgroundColor = '#333333';
+                    button.style.borderColor = '#555555';
+                    if (button.classList.contains('bg-primary/5')) {
+                        button.style.backgroundColor = 'rgba(99, 102, 241, 0.2)';
+                    }
+                    const icon = button.querySelector('i');
+                    const text = button.querySelector('span');
+                    text.style.color = '#FFFFFF';
+                });
+            } else {
+                document.body.classList.remove('dark-mode');
+                document.body.style.backgroundColor = '#F8FAFC';
+                document.body.style.color = '#1E293B';
+                const cards = document.querySelectorAll('div.bg-white.rounded-2xl');
+                cards.forEach(card => {
+                    card.style.backgroundColor = '#FFFFFF';
+                });
+                const header = document.querySelector('header');
+                const footer = document.querySelector('footer');
+                if (header) header.style.backgroundColor = '#FFFFFF';
+                if (footer) footer.style.backgroundColor = '#FFFFFF';
+                const labels = document.querySelectorAll('label.text-gray-700');
+                labels.forEach(label => {
+                    label.style.color = '#374151';
+                });
+                
+                const sectionTitles = document.querySelectorAll('h2.text-dark');
+                sectionTitles.forEach(title => {
+                    title.style.color = '';
+                });
+                
+                const dividers = document.querySelectorAll('div.border-b.border-gray-100');
+                dividers.forEach(divider => {
+                    divider.style.borderColor = '';
+                });
+                const selects = document.querySelectorAll('select');
+                selects.forEach(select => {
+                    select.style.backgroundColor = '#FFFFFF';
+                    select.style.color = '#1F2937';
+                });
+                const descriptions = document.querySelectorAll('p.text-gray-500');
+                descriptions.forEach(desc => {
+                    desc.style.color = '#6B7280';
+                });
+                
+                const optionDescriptions = document.querySelectorAll('p.text-xs.text-gray-500');
+                optionDescriptions.forEach(desc => {
+                    desc.style.color = '';
+                });
+                const brightnessValue = document.getElementById('default-brightness-value');
+                if (brightnessValue) brightnessValue.style.color = '#6366F1';
+                const sliders = document.querySelectorAll('.slider-custom');
+                sliders.forEach(slider => {
+                    slider.style.backgroundColor = '#E5E7EB';
+                });
+                const thumbStyles = document.querySelectorAll('style');
+                thumbStyles.forEach(style => {
+                    if (style.textContent.includes('.slider-custom::-webkit-slider-thumb')) {
+                        document.head.removeChild(style);
+                    }
+                });
+                
+                const modeButtons = document.querySelectorAll('.mode-btn');
+                modeButtons.forEach(button => {
+                    button.style.backgroundColor = '';
+                    button.style.borderColor = '';
+                    const text = button.querySelector('span');
+                    text.style.color = '';
+                });
+            }
+        });
+
+        // 监听高级设置更新事件
+        window.addEventListener('advancedSettingsUpdated', (event) => {
+            const { autoStart, notifications, darkMode } = event.detail;
+            
+            // 更新复选框和切换开关状态
+            autoStartCheckbox.checked = autoStart;
+            notificationCheckbox.checked = notifications;
+            darkModeCheckbox.checked = darkMode;
+            
+            updateToggleState(autoStartToggle, autoStart);
+            updateToggleState(notificationToggle, notifications);
+            updateToggleState(darkModeToggle, darkMode);
+            
+            // 处理深色模式变更
+            if (darkModeCheckbox.checked !== document.body.classList.contains('dark-mode')) {
+                // 触发深色模式切换逻辑
+                const event = new Event('click');
+                darkModeToggle.dispatchEvent(event);
+            }
+        });
+
+        loadSettings();
+    </script>
+</body>
+</html>

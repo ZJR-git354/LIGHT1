@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智联壹号智能台灯 - 设置</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6366F1',
+                        secondary: '#A855F7',
+                        dark: '#1F2937',
+                        light: '#F9FAFB',
+                        success: '#10B981',
+                        warning: '#F59E0B',
+                        error: '#EF4444',
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'soft': '0 2px 10px rgba(0, 0, 0, 0.05)',
+                        'hover': '0 8px 30px rgba(99, 102, 241, 0.15)',
+                    },
+                },
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .card-hover {
+                @apply transition-all duration-300 hover:shadow-hover;
+            }
+            .toggle-custom {
+                @apply appearance-none w-6 h-6 rounded-full bg-primary cursor-pointer transition-all duration-200 hover:scale-110 hover:brightness-110;
+            }
+            .toggle-switch {
+                @apply relative inline-block w-16 h-8 rounded-full transition-colors duration-300 cursor-pointer;
+            }
+            .toggle-slider {
+                @apply absolute left-1 top-1 w-6 h-6 rounded-full bg-white transition-transform duration-300 shadow-sm;
+            }
+            .toggle-checked {
+                @apply bg-primary;
+            }
+            .toggle-checked .toggle-slider {
+                @apply transform translate-x-8;
+            }
+            .toggle-unchecked {
+                @apply bg-gray-200;
+            }
+        }
+    </style>
+</head>
+<body class="font-inter bg-light min-h-screen flex flex-col text-dark">
+    <header class="bg-white shadow-soft py-4 px-5 sticky top-0 z-10 backdrop-blur-sm bg-white/90">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-xl sm:text-2xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent flex items-center">
+                <i class="fa fa-cog mr-2 text-primary"></i>
+                设置
+            </h1>
+            <button id="back-btn" class="w-10 h-10 rounded-full flex items-center justify-center text-gray-600 hover:bg-primary/10 hover:text-primary transition-all duration-300">
+                <i class="fa fa-arrow-left"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-grow container mx-auto py-5 px-4 overflow-y-auto max-h-[calc(100vh-140px)]">
+        <!-- 基本设置 -->
+        <div class="bg-white rounded-2xl shadow-soft p-5 mb-5 card-hover">
+            <h2 class="text-lg font-semibold mb-4 flex items-center text-dark">
+                <i class="fa fa-sliders text-primary mr-2"></i>
+                基本设置
+            </h2>
+
+            <div class="space-y-5">
+                <!-- 设备名称 -->
+                <div class="space-y-2">
+                    <label for="device-name" class="block text-sm font-medium text-gray-700">设备名称</label>
+                    <input type="text" id="device-name" class="w-full py-3 px-4 border-2 border-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all duration-300">
+                    <p class="text-xs text-gray-500">设置显示在网络中的台灯名称</p>
+                </div>
+
+                <!-- 亮度调节 -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label for="brightness-step" class="block text-sm font-medium text-gray-700">亮度调节步长</label>
+                        <span id="brightness-step-value" class="text-sm font-medium text-primary">5%</span>
+                    </div>
+                    <input type="range" id="brightness-step" min="1" max="20" value="5" step="1" class="w-full h-2 bg-gray-100 rounded-lg appearance-none cursor-pointer">
+                    <div class="flex justify-between text-xs text-gray-500">
+                        <span>1%</span>
+                        <span>20%</span>
+                    </div>
+                </div>
+
+                <!-- 色温调节 -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label for="color-temperature" class="block text-sm font-medium text-gray-700">默认色温</label>
+                        <span id="color-temperature-value" class="text-sm font-medium text-primary">4000K</span>
+                    </div>
+                    <input type="range" id="color-temperature" min="2700" max="6500" value="4000" step="100" class="w-full h-2 bg-gray-100 rounded-lg appearance-none cursor-pointer">
+                    <div class="flex justify-between text-xs text-gray-500">
+                        <span>2700K (暖)</span>
+                        <span>6500K (冷)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 高级设置 -->
+        <div class="bg-white rounded-2xl shadow-soft p-5 mb-5 card-hover">
+            <h2 class="text-lg font-semibold mb-4 flex items-center text-dark">
+                <i class="fa fa-cogs text-primary mr-2"></i>
+                高级设置
+            </h2>
+
+            <div class="space-y-5">
+                <!-- 开机自动启动 -->
+                <div class="flex justify-between items-center">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">开机自动启动</label>
+                        <p class="text-xs text-gray-500 mt-1">启动时自动打开台灯控制页面</p>
+                    </div>
+                    <label class="toggle-switch toggle-checked" id="auto-start-toggle">
+                        <span class="toggle-slider"></span>
+                        <input type="checkbox" id="auto-start-checkbox" class="hidden" checked>
+                    </label>
+                </div>
+
+                <!-- 通知提醒 -->
+                <div class="flex justify-between items-center">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">通知提醒</label>
+                        <p class="text-xs text-gray-500 mt-1">接收定时提醒和状态变更通知</p>
+                    </div>
+                    <label class="toggle-switch toggle-checked" id="notification-toggle">
+                        <span class="toggle-slider"></span>
+                        <input type="checkbox" id="notification-checkbox" class="hidden" checked>
+                    </label>
+                </div>
+
+                <!-- 深色模式 -->
+                <div class="flex justify-between items-center">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">深色模式</label>
+                        <p class="text-xs text-gray-500 mt-1">使用更适合夜间的界面配色</p>
+                    </div>
+                    <label class="toggle-switch toggle-unchecked" id="dark-mode-toggle">
+                        <span class="toggle-slider"></span>
+                        <input type="checkbox" id="dark-mode-checkbox" class="hidden">
+                    </label>
+                </div>
+
+                <!-- 音效反馈 -->
+                <div class="flex justify-between items-center">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">音效反馈</label>
+                        <p class="text-xs text-gray-500 mt-1">操作时播放提示音</p>
+                    </div>
+                    <label class="toggle-switch toggle-checked" id="sound-toggle">
+                        <span class="toggle-slider"></span>
+                        <input type="checkbox" id="sound-checkbox" class="hidden" checked>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- 定时设置 -->
+        <div class="bg-white rounded-2xl shadow-soft p-5 mb-5 card-hover">
+            <h2 class="text-lg font-semibold mb-4 flex items-center text-dark">
+                <i class="fa fa-clock text-primary mr-2"></i>
+                定时设置
+            </h2>
+
+            <div class="space-y-5">
+                <!-- 自动关机 -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-700">自动关机</label>
+                    <div class="flex gap-2">
+                        <button class="timer-btn px-4 py-2 rounded-lg border border-gray-200 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors" data-time="30">30分钟</button>
+                        <button class="timer-btn px-4 py-2 rounded-lg border border-gray-200 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors" data-time="60">1小时</button>
+                        <button class="timer-btn px-4 py-2 rounded-lg border border-gray-200 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors" data-time="120">2小时</button>
+                        <button class="timer-btn px-4 py-2 rounded-lg border border-gray-200 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors" data-time="custom">自定义</button>
+                    </div>
+                    <div id="custom-timer-input" class="hidden mt-2">
+                        <input type="number" min="1" max="240" value="45" class="w-20 py-2 px-3 border-2 border-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all duration-300">
+                        <span class="ml-2 text-sm text-gray-500">分钟</span>
+                    </div>
+                </div>
+
+                <!-- 日出/日落模式 -->
+                <div class="flex justify-between items-center">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">日出/日落模式</label>
+                        <p class="text-xs text-gray-500 mt-1">根据日出日落时间自动调节灯光</p>
+                    </div>
+                    <label class="toggle-switch toggle-unchecked" id="sunrise-sunset-toggle">
+                        <span class="toggle-slider"></span>
+                        <input type="checkbox" id="sunrise-sunset-checkbox" class="hidden">
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- 关于 -->
+        <div class="bg-white rounded-2xl shadow-soft p-5 mb-5 card-hover">
+            <h2 class="text-lg font-semibold mb-4 flex items-center text-dark">
+                <i class="fa fa-info-circle text-primary mr-2"></i>
+                关于
+            </h2>
+
+            <div class="space-y-4">
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-gray-700">版本</span>
+                    <span class="text-sm font-medium text-primary">v1.2.0</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-gray-700">设备ID</span>
+                    <span class="text-sm font-medium text-gray-500">LAMP-2025-001</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-gray-700">检查更新</span>
+                    <button id="check-update-btn" class="text-sm font-medium text-primary hover:underline">
+                        立即检查
+                    </button>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-gray-700">帮助与反馈</span>
+                    <button class="text-sm font-medium text-primary hover:underline">
+                        查看
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-white border-t border-gray-100 py-4 px-5">
+        <div class="container mx-auto text-center text-sm text-gray-500">
+            <p>智联壹号智能台灯控制系统 &copy; 2025</p>
+        </div>
+    </footer>
+
+    <script>
+        // DOM 元素
+        const backBtn = document.getElementById('back-btn');
+        const deviceNameInput = document.getElementById('device-name');
+        const brightnessStepInput = document.getElementById('brightness-step');
+        const brightnessStepValue = document.getElementById('brightness-step-value');
+        const colorTemperatureInput = document.getElementById('color-temperature');
+        const colorTemperatureValue = document.getElementById('color-temperature-value');
+        const autoStartToggle = document.getElementById('auto-start-toggle');
+        const autoStartCheckbox = document.getElementById('auto-start-checkbox');
+        const notificationToggle = document.getElementById('notification-toggle');
+        const notificationCheckbox = document.getElementById('notification-checkbox');
+        const darkModeToggle = document.getElementById('dark-mode-toggle');
+        const darkModeCheckbox = document.getElementById('dark-mode-checkbox');
+        const soundToggle = document.getElementById('sound-toggle');
+        const soundCheckbox = document.getElementById('sound-checkbox');
+        const sunriseSunsetToggle = document.getElementById('sunrise-sunset-toggle');
+        const sunriseSunsetCheckbox = document.getElementById('sunrise-sunset-checkbox');
+        const timerButtons = document.querySelectorAll('.timer-btn');
+        const customTimerInput = document.getElementById('custom-timer-input');
+        const checkUpdateBtn = document.getElementById('check-update-btn');
+
+        // 返回按钮点击事件
+        backBtn.addEventListener('click', () => {
+            window.location.href = 'LIGHT1/new_file.html';
+        });
+
+        // 亮度步长变化事件
+        brightnessStepInput.addEventListener('input', () => {
+            brightnessStepValue.textContent = `${brightnessStepInput.value}%`;
+            saveSettings();
+        });
+
+        // 色温变化事件
+        colorTemperatureInput.addEventListener('input', () => {
+            colorTemperatureValue.textContent = `${colorTemperatureInput.value}K`;
+            saveSettings();
+        });
+
+        // 设备名称变化事件
+        deviceNameInput.addEventListener('input', saveSettings);
+
+        // 切换开关事件处理
+        [autoStartToggle, notificationToggle, darkModeToggle, soundToggle, sunriseSunsetToggle].forEach(toggle => {
+            toggle.addEventListener('click', () => {
+                const checkbox = toggle.querySelector('input[type="checkbox"]');
+                checkbox.checked = !checkbox.checked;
+                updateToggleState(toggle, checkbox.checked);
+                
+                // 特殊处理深色模式
+                if (toggle === darkModeToggle) {
+                    toggleDarkMode(checkbox.checked);
+                }
+                
+                saveSettings();
+            });
+        });
+
+        // 定时按钮点击事件
+        timerButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                // 移除所有按钮的选中状态
+                timerButtons.forEach(btn => btn.classList.remove('bg-primary/10', 'border-primary', 'text-primary'));
+                
+                // 添加当前按钮的选中状态
+                button.classList.add('bg-primary/10', 'border-primary', 'text-primary');
+                
+                // 显示/隐藏自定义时间输入
+                if (button.getAttribute('data-time') === 'custom') {
+                    customTimerInput.classList.remove('hidden');
+                } else {
+                    customTimerInput.classList.add('hidden');
+                }
+                
+                saveSettings();
+            });
+        });
+
+        // 检查更新按钮点击事件
+        checkUpdateBtn.addEventListener('click', () => {
+            checkUpdateBtn.textContent = '检查中...';
+            setTimeout(() => {
+                checkUpdateBtn.textContent = '已是最新版本';
+                setTimeout(() => {
+                    checkUpdateBtn.textContent = '立即检查';
+                }, 2000);
+            }, 1500);
+        });
+
+        // 更新切换开关状态
+        function updateToggleState(toggleElement, isChecked) {
+            if (isChecked) {
+                toggleElement.classList.remove('toggle-unchecked');
+                toggleElement.classList.add('toggle-checked');
+            } else {
+                toggleElement.classList.remove('toggle-checked');
+                toggleElement.classList.add('toggle-unchecked');
+            }
+        }
+
+        // 切换深色模式
+        function toggleDarkMode(enable) {
+            if (enable) {
+                document.body.classList.add('dark-mode');
+                document.body.style.backgroundColor = '#121212';
+                
+                const headers = document.querySelectorAll('header');
+                headers.forEach(header => {
+                    header.style.backgroundColor = '#1E1E1E';
+                });
+                
+                const cards = document.querySelectorAll('.bg-white');
+                cards.forEach(card => {
+                    card.style.backgroundColor = '#1E1E1E';
+                });
+                
+                const footers = document.querySelectorAll('footer');
+                footers.forEach(footer => {
+                    footer.style.backgroundColor = '#1E1E1E';
+                    footer.style.borderTopColor = '#333333';
+                });
+                
+                const labels = document.querySelectorAll('label.text-gray-700');
+                labels.forEach(label => {
+                    label.style.color = '#E0E0E0';
+                });
+                
+                const descriptions = document.querySelectorAll('p.text-gray-500');
+                descriptions.forEach(desc => {
+                    desc.style.color = '#B0B0B0';
+                });
+                
+                const values = document.querySelectorAll('span.text-primary');
+                values.forEach(value => {
+                    value.style.color = '#6366F1';
+                });
+                
+                const textElements = document.querySelectorAll('.text-dark');
+                textElements.forEach(element => {
+                    element.style.color = '#E0E0E0';
+                });
+                
+                const timers = document.querySelectorAll('.timer-btn');
+                timers.forEach(timer => {
+                    if (!timer.classList.contains('text-primary')) {
+                        timer.style.backgroundColor = '#2D2D2D';
+                        timer.style.color = '#E0E0E0';
+                        timer.style.borderColor = '#333333';
+                    }
+                });
+                
+                const inputs = document.querySelectorAll('input[type="text"], input[type="number"]');
+                inputs.forEach(input => {
+                    input.style.backgroundColor = '#2D2D2D';
+                    input.style.color = '#E0E0E0';
+                    input.style.borderColor = '#333333';
+                });
+                
+                const sliders = document.querySelectorAll('input[type="range"]');
+                sliders.forEach(slider => {
+                    slider.style.backgroundColor = '#424242';
+                });
+            } else {
+                document.body.classList.remove('dark-mode');
+                document.body.style.backgroundColor = '';
+                
+                const headers = document.querySelectorAll('header');
+                headers.forEach(header => {
+                    header.style.backgroundColor = '';
+                });
+                
+                const cards = document.querySelectorAll('.bg-white');
+                cards.forEach(card => {
+                    card.style.backgroundColor = '';
+                });
+                
+                const footers = document.querySelectorAll('footer');
+                footers.forEach(footer => {
+                    footer.style.backgroundColor = '';
+                    footer.style.borderTopColor = '';
+                });
+                
+                const labels = document.querySelectorAll('label.text-gray-700');
+                labels.forEach(label => {
+                    label.style.color = '';
+                });
+                
+                const descriptions = document.querySelectorAll('p.text-gray-500');
+                descriptions.forEach(desc => {
+                    desc.style.color = '';
+                });
+                
+                const values = document.querySelectorAll('span.text-primary');
+                values.forEach(value => {
+                    value.style.color = '';
+                });
+                
+                const textElements = document.querySelectorAll('.text-dark');
+                textElements.forEach(element => {
+                    element.style.color = '';
+                });
+                
+                const timers = document.querySelectorAll('.timer-btn');
+                timers.forEach(timer => {
+                    if (!timer.classList.contains('text-primary')) {
+                        timer.style.backgroundColor = '';
+                        timer.style.color = '';
+                        timer.style.borderColor = '';
+                    }
+                });
+                
+                const inputs = document.querySelectorAll('input[type="text"], input[type="number"]');
+                inputs.forEach(input => {
+                    input.style.backgroundColor = '';
+                    input.style.color = '';
+                    input.style.borderColor = '';
+                });
+                
+                const sliders = document.querySelectorAll('input[type="range"]');
+                sliders.forEach(slider => {
+                    slider.style.backgroundColor = '';
+                });
+            }
+        }
+
+        // 保存设置
+        function saveSettings() {
+            const basicSettings = {
+                deviceName: deviceNameInput.value,
+                brightnessStep: parseInt(brightnessStepInput.value),
+                colorTemperature: parseInt(colorTemperatureInput.value),
+                sound: soundCheckbox.checked,
+                sunriseSunset: sunriseSunsetCheckbox.checked,
+                activeTimer: Array.from(timerButtons).find(btn => btn.classList.contains('bg-primary/10'))?.getAttribute('data-time')
+            };
+            
+            const advancedSettings = {
+                autoStart: autoStartCheckbox.checked,
+                notifications: notificationCheckbox.checked,
+                darkMode: darkModeCheckbox.checked
+            };
+            
+            localStorage.setItem('settings', JSON.stringify(basicSettings));
+            localStorage.setItem('advancedSettings', JSON.stringify(advancedSettings));
+            
+            window.dispatchEvent(new CustomEvent('advancedSettingsUpdated', {
+                detail: advancedSettings
+            }));
+        }
+
+        // 加载设置
+        function loadSettings() {
+            // 加载基本设置
+            const savedSettings = localStorage.getItem('settings');
+            if (savedSettings) {
+                const basicSettings = JSON.parse(savedSettings);
+                
+                deviceNameInput.value = basicSettings.deviceName || '智联壹号智能台灯';
+                brightnessStepInput.value = basicSettings.brightnessStep || 5;
+                brightnessStepValue.textContent = `${basicSettings.brightnessStep || 5}%`;
+                colorTemperatureInput.value = basicSettings.colorTemperature || 4000;
+                colorTemperatureValue.textContent = `${basicSettings.colorTemperature || 4000}K`;
+                
+                if (basicSettings.sound !== undefined) {
+                    soundCheckbox.checked = basicSettings.sound;
+                }
+                
+                if (basicSettings.sunriseSunset !== undefined) {
+                    sunriseSunsetCheckbox.checked = basicSettings.sunriseSunset;
+                }
+                
+                // 更新切换开关状态
+                updateToggleState(soundToggle, soundCheckbox.checked);
+                updateToggleState(sunriseSunsetToggle, sunriseSunsetCheckbox.checked);
+                
+                // 设置定时按钮
+                if (basicSettings.activeTimer) {
+                    const activeTimerBtn = document.querySelector(`.timer-btn[data-time="${basicSettings.activeTimer}"]`);
+                    if (activeTimerBtn) {
+                        activeTimerBtn.classList.add('bg-primary/10', 'border-primary', 'text-primary');
+                        if (basicSettings.activeTimer === 'custom') {
+                            customTimerInput.classList.remove('hidden');
+                        }
+                    }
+                }
+            } else {
+                // 默认设备名称
+                deviceNameInput.value = '智联壹号智能台灯';
+            }
+            
+            // 加载高级设置
+            const advancedSettings = localStorage.getItem('advancedSettings');
+            if (advancedSettings) {
+                const advSettings = JSON.parse(advancedSettings);
+                
+                autoStartCheckbox.checked = advSettings.autoStart !== undefined ? advSettings.autoStart : true;
+                notificationCheckbox.checked = advSettings.notifications !== undefined ? advSettings.notifications : true;
+                darkModeCheckbox.checked = advSettings.darkMode || false;
+                
+                // 更新切换开关状态
+                updateToggleState(autoStartToggle, autoStartCheckbox.checked);
+                updateToggleState(notificationToggle, notificationCheckbox.checked);
+                updateToggleState(darkModeToggle, darkModeCheckbox.checked);
+                
+                // 设置深色模式
+                if (darkModeCheckbox.checked) {
+                    toggleDarkMode(true);
+                }
+            }
+        }
+        
+        // 监听高级设置更新事件
+        window.addEventListener('advancedSettingsUpdated', (event) => {
+            const { autoStart, notifications, darkMode } = event.detail;
+            
+            autoStartCheckbox.checked = autoStart;
+            notificationCheckbox.checked = notifications;
+            darkModeCheckbox.checked = darkMode;
+            
+            updateToggleState(autoStartToggle, autoStart);
+            updateToggleState(notificationToggle, notifications);
+            updateToggleState(darkModeToggle, darkMode);
+            
+            // 更新深色模式
+            if (darkMode) {
+                toggleDarkMode(true);
+            } else {
+                toggleDarkMode(false);
+            }
+        });
+
+        // 初始化
+        loadSettings();
+    </script>
+</body>
+</html>
